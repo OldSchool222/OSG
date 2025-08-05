@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeedLab Queue System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a0f, #2d5016, #4a7c23);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 20px 30px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #4CAF50;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-links a:hover {
+            background: rgba(76, 175, 80, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Login Section */
+        .login-section {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-form {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e8f5e8;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            padding: 15px 35px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(76, 175, 80, 0.6);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Queue Section */
+        .queue-section {
+            display: none;
+        }
+
+        .queue-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(76, 175, 80, 0.3);
+        }
+
+        .stat-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #66BB6A);
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        .queue-list {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            border-left: 4px solid #4CAF50;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .queue-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .queue-item.current {
+            background: rgba(76, 175, 80, 0.2);
+            border-left-color: #FFC107;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .user-tag {
+            background: linear-gradient(135deg, #4CAF50, #66BB6A);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .cooldown-timer {
+            background: rgba(255, 193, 7, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 193, 7, 0.5);
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.2);
+        }
+
+        .timer-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #FFC107;
+            text-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 35px;
+            border-radius: 25px;
+            margin-top: 35px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .admin-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .control-group {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            padding: 25px;
+            border-radius: 15px;
+            transition: all 0.3s;
+        }
+
+        .control-group:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .control-group h3 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-list {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #4CAF50 rgba(255, 255, 255, 0.1);
+        }
+
+        .user-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .user-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .user-list::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 4px;
+        }
+
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 3px solid #4CAF50;
+            transition: all 0.3s;
+        }
+
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .admin-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 20px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336, #e57373);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 4px 20px rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ff9800, #ffb74d);
+        }
+
+        .btn-warning:hover {
+            box-shadow: 0 4px 20px rgba(255, 152, 0, 0.4);
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #2196F3, #64B5F6);
+        }
+
+        .btn-info:hover {
+            box-shadow: 0 4px 20px rgba(33, 150, 243, 0.4);
+        }
+
+        /* Log Section */
+        .log-section {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .log-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .log-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 3px solid #4CAF50;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 30px;
+            background: rgba(76, 175, 80, 0.9);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: rgba(244, 67, 54, 0.9);
+            border-left-color: #f44336;
+        }
+
+        .notification.warning {
+            background: rgba(255, 152, 0, 0.9);
+            border-left-color: #ff9800;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #2d5016, #4a7c23);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translate(-50%, -60%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+
+        /* Activity Feed */
+        .activity-feed {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .activity-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .queue-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .login-section, .log-section, .admin-panel {
+                padding: 30px 20px;
+            }
+
+            .queue-item {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .admin-actions {
+                justify-content: center;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #4CAF50;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Online Status Indicator */
+        .online-status {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">🌿</div>
+                <div>
+                    <h1>WeedLab Queue System</h1>
+                    <div class="system-status">
+                        <div class="status-dot"></div>
+                        <span id="systemStatus">🟢 System Online</span>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#" id="homeLink" onclick="showQueueSection()">🏡 Home</a>
+                <a href="#" id="logLink" class="hidden" onclick="showLogSection()">📊 Analytics</a>
+                <a href="#" id="logoutLink" class="hidden" onclick="logout()">🚪 Exit Lab</a>
+            </nav>
+        </div>
+
+        <!-- Online Status -->
+        <div class="online-status">
+            <span id="onlineUsers">👥 Online Researchers: <span id="onlineCount">0</span></span>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <h2>🌿 Lab Access Portal</h2>
+            <p style="margin: 25px 0; opacity: 0.8;">🛡️ Secure access restricted to authorized researchers only</p>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label for="username">👨‍🔬 Researcher ID</label>
+                    <input type="text" id="username" placeholder="Enter your researcher ID">
+                </div>
+                <div class="form-group">
+                    <label for="password">🔐 Lab Access Code</label>
+                    <input type="password" id="password" placeholder="Enter your access code">
+                </div>
+                <button class="btn" onclick="login()">
+                    <span id="loginText">🚀 Enter Lab</span>
+                    <span id="loginLoader" class="loading hidden"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Queue Section -->
+        <div id="queueSection" class="queue-section">
+            <!-- Cooldown Timer -->
+            <div id="cooldownTimer" class="cooldown-timer hidden">
+                <h3>⏳ Lab Cooldown Active</h3>
+                <p>🔬 Next lab session available in:</p>
+                <div class="timer-display" id="timerDisplay">00:00:00</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="cooldownProgress"></div>
+                </div>
+            </div>
+
+            <!-- Queue Stats -->
+            <div class="queue-stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="queuePosition">-</div>
+                    <div>🎯 Your Lab Position</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="positionProgress"></div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalQueue">0</div>
+                    <div>👥 Total Researchers</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="totalProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Queue Controls -->
+            <div style="text-align: center; margin-bottom: 35px;">
+                <button class="btn" id="joinQueueBtn" onclick="joinQueue()">
+                    🌿 Join Lab Queue
+                </button>
+                <button class="btn btn-danger" id="leaveQueueBtn" onclick="leaveQueue()" style="display: none;">
+                    🚫 Exit Queue
+                </button>
+                <button class="btn btn-info" onclick="refreshQueue()" style="margin-left: 10px;">
+                    🔄 Refresh Status
+                </button>
+            </div>
+
+            <!-- Queue List -->
+            <div class="queue-list">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h3>🌿 Lab Queue Status</h3>
+                    <div style="display: flex; gap: 15px;">
+                        <span style="color: rgba(255,255,255,0.7); font-size: 14px;">
+                            🕒 Last Updated: <span id="lastUpdate">Now</span>
+                        </span>
+                    </div>
+                </div>
+                <div id="queueList">
+                    <!-- Queue items will be populated here -->
+                </div>
+            </div>
+
+            <!-- Activity Feed -->
+            <div class="activity-feed">
+                <h3>📈 Lab Activity Monitor</h3>
+                <div id="activityList">
+                    <!-- Activity items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Log Section -->
+        <div id="logSection" class="log-section">
+            <h2>📊 Lab Analytics Dashboard</h2>
+            <p style="margin-bottom: 35px; opacity: 0.9;">🔬 Detailed researcher activity statistics</p>
+            
+            <div class="log-stats">
+                <div class="log-card">
+                    <h3>📈 Queue Analytics</h3>
+                    <div id="userStats">
+                        <!-- User statistics will be populated here -->
+                    </div>
+                </div>
+                <div class="log-card">
+                    <h3>🏆 Top Researchers</h3>
+                    <div id="topUsers">
+                        <!-- Top users will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="log-card">
+                <h3>📝 Research Activity Logs</h3>
+                <div class="user-list" id="detailedLogs">
+                    <!-- Detailed logs will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel">
+            <h2>🌿 Lab Administrator Panel</h2>
+            <div class="admin-controls">
+                <div class="control-group">
+                    <h3>🌿 Researcher Management</h3>
+                    <div class="form-group">
+                        <label for="newUsername">🆔 Researcher ID</label>
+                        <input type="text" id="newUsername" placeholder="Enter researcher ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">🔐 Access Code</label>
+                        <input type="password" id="newPassword" placeholder="Enter access code">
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">👤 Lab Role</label>
+                        <select id="userRole">
+                            <option value="user">🌿 Research Assistant</option>
+                            <option value="admin">🌿 Lab Director</option>
+                        </select>
+                    </div>
+                    <button class="btn" onclick="createUser()">➕ Add Researcher</button>
+                </div>
+
+                <div class="control-group">
+                    <h3>🎛️ Lab Queue Control</h3>
+                    <div style="display: grid; gap: 15px;">
+                        <button class="btn btn-warning" onclick="pauseQueue()">⏸️ Pause Lab Queue</button>
+                        <button class="btn btn-info" onclick="resumeQueue()">▶️ Resume Operations</button>
+                        <button class="btn btn-danger" onclick="clearQueue()">🧹 Clear All Queue</button>
+                        <button class="btn" onclick="processNext()">⏭️ Process Next Researcher</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div class="user-management">
+                <h3>👥 Registered Researchers</h3>
+                <div class="user-list" id="userList">
+                    <!-- User items will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">⚠️ Confirmation Required</h3>
+            <p id="modalText">Are you sure about this action?</p>
+            <div style="display: flex; gap: 15px; justify-content: center; margin-top: 25px;">
+                <button class="btn" onclick="confirmAction()">✅ Confirm</button>
+                <button class="btn btn-danger" onclick="closeModal()">❌ Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let sessionId = null;
+        let settings = {
+            maxQueueSize: 50,
+            serviceTime: 5,
+            cooldownTime: 12 * 60, // 12 hours in minutes
+            firstPositionTime: 5 * 60 // 5 hours in minutes for first position
+        };
+
+        // SharedData class to handle cross-tab communication
+        class SharedData {
+            constructor() {
+                this.storageKey = 'weedlab_data';
+                this.sessionKey = 'weedlab_sessions';
+                this.lastUpdateKey = 'weedlab_last_update';
+                this.init();
+                this.setupStorageListener();
+            }
+
+            init() {
+                // Initialize default data if not exists
+                if (!this.getData()) {
+                    this.setData({
+                        queue: [],
+                        users: [
+                            { username: 'admin', password: 'admin123', role: 'admin' },
+                            { username: 'researcher1', password: 'lab123', role: 'user' },
+                            { username: 'researcher2', password: 'lab123', role: 'user' }
+                        ],
+                        cooldownUsers: {},
+                        firstPositionTimer: null,
+                        queuePaused: false,
+                        activity: [],
+                        userLogs: {},
+                        lastUpdate: Date.now()
+                    });
+                }
+
+                // Initialize sessions
+                if (!this.getSessions()) {
+                    this.setSessions({});
+                }
+            }
+
+            getData() {
+                try {
+                    const data = localStorage.getItem(this.storageKey);
+                    return data ? JSON.parse(data) : null;
+                } catch (e) {
+                    console.error('Error reading shared data:', e);
+                    return null;
+                }
+            }
+
+            setData(data) {
+                try {
+                    data.lastUpdate = Date.now();
+                    localStorage.setItem(this.storageKey, JSON.stringify(data));
+                    localStorage.setItem(this.lastUpdateKey, data.lastUpdate.toString());
+                } catch (e) {
+                    console.error('Error saving shared data:', e);
+                }
+            }
+
+            getSessions() {
+                try {
+                    const sessions = localStorage.getItem(this.sessionKey);
+                    return sessions ? JSON.parse(sessions) : {};
+                } catch (e) {
+                    console.error('Error reading sessions:', e);
+                    return {};
+                }
+            }
+
+            setSessions(sessions) {
+                try {
+                    localStorage.setItem(this.sessionKey, JSON.stringify(sessions));
+                } catch (e) {
+                    console.error('Error saving sessions:', e);
+                }
+            }
+
+            updateData(updateFn) {
+                const data = this.getData();
+                if (data) {
+                    const updated = updateFn(data);
+                    this.setData(updated);
+                    return updated;
+                }
+                return null;
+            }
+
+            setupStorageListener() {
+                window.addEventListener('storage', (e) => {
+                    if (e.key === this.storageKey || e.key === this.lastUpdateKey) {
+                        this.onDataChanged();
+                    }
+                });
+
+                // Also check periodically for changes
+                setInterval(() => {
+                    this.onDataChanged();
+                }, 1000);
+            }
+
+            onDataChanged() {
+                updateDisplay();
+                updateOnlineUsers();
+                checkFirstPositionTimer();
+            }
+
+            // Session management
+            addSession(username) {
+                const sessions = this.getSessions();
+                sessionId = Date.now().toString() + Math.random().toString(36).substr(2, 9);
+                sessions[sessionId] = {
+                    username: username,
+                    timestamp: Date.now(),
+                    lastSeen: Date.now()
+                };
+                this.setSessions(sessions);
+                return sessionId;
+            }
+
+            removeSession() {
+                if (!sessionId) return;
+                
+                const sessions = this.getSessions();
+                delete sessions[sessionId];
+                this.setSessions(sessions);
+                sessionId = null;
+            }
+
+            updateSession() {
+                if (!sessionId) return;
+                
+                const sessions = this.getSessions();
+                if (sessions[sessionId]) {
+                    sessions[sessionId].lastSeen = Date.now();
+                    this.setSessions(sessions);
+                }
+            }
+
+            getActiveSessions() {
+                const sessions = this.getSessions();
+                const now = Date.now();
+                const activeSessionTimeout = 30000; // 30 seconds
+
+                // Clean up old sessions
+                const activeSessions = {};
+                Object.entries(sessions).forEach(([id, session]) => {
+                    if (now - session.lastSeen < activeSessionTimeout) {
+                        activeSessions[id] = session;
+                    }
+                });
+
+                // Update sessions if cleaned up
+                if (Object.keys(activeSessions).length !== Object.keys(sessions).length) {
+                    this.setSessions(activeSessions);
+                }
+
+                return activeSessions;
+            }
+        }
+
+        // Initialize shared data system
+        const sharedData = new SharedData();
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDisplay();
+            setInterval(updateQueue, 2000);
+            setInterval(updateCooldowns, 1000);
+            setInterval(checkFirstPositionTimer, 1000);
+            setInterval(() => sharedData.updateSession(), 5000); // Update session every 5 seconds
+            
+            // Add enter key support for login
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+
+            // Update online users periodically
+            setInterval(updateOnlineUsers, 2000);
+        });
+
+        // Authentication
+        function login() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!username || !password) {
+                showNotification('🚨 Please enter both researcher ID and access code', 'error');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loginText').style.display = 'none';
+            document.getElementById('loginLoader').classList.remove('hidden');
+            document.querySelector('.btn').disabled = true;
+
+            // Simulate authentication delay
+            setTimeout(() => {
+                const data = sharedData.getData();
+                const user = data.users.find(u => u.username === username && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    sharedData.addSession(username);
+                    showNotification(`🎉 Welcome to WeedLab, ${user.username}!`, 'success');
+                    showQueueSection();
+                    addActivity(`🔬 ${user.username} entered the lab`);
+                    logUserActivity(user.username, 'login');
+                } else {
+                    showNotification('🔒 Invalid lab credentials', 'error');
+                }
+
+                // Hide loading
+                document.getElementById('loginText').style.display = 'inline';
+                document.getElementById('loginLoader').classList.add('hidden');
+                document.querySelector('.btn').disabled = false;
+            }, 1000);
+        }
+
+        function logout() {
+            if (currentUser) {
+                addActivity(`🚪 ${currentUser.username} exited the lab`);
+                logUserActivity(currentUser.username, 'logout');
+                sharedData.removeSession();
+            }
+            
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('queueSection').style.display = 'none';
+            document.getElementById('logSection').style.display = 'none';
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('logoutLink').classList.add('hidden');
+            document.getElementById('logLink').classList.add('hidden');
+            
+            // Clear form
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            
+            updateDisplay();
+        }
+
+        // Navigation
+        function showQueueSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('queueSection').style.display = 'block';
+            document.getElementById('logSection').style.display = 'none';
+            document.getElementById('logoutLink').classList.remove('hidden');
+            
+            if (currentUser && currentUser.role === 'admin') {
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('logLink').classList.remove('hidden');
+            } else {
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('logLink').classList.add('hidden');
+            }
+            
+            updateDisplay();
+        }
+
+        function showLogSection() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            document.getElementById('queueSection').style.display = 'none';
+            document.getElementById('logSection').style.display = 'block';
+            document.getElementById('adminPanel').style.display = 'none';
+            updateLogDisplay();
+        }
+
+        // Queue Management
+        function joinQueue() {
+            if (!currentUser) return;
+            
+            const data = sharedData.getData();
+            
+            // Check cooldown
+            if (data.cooldownUsers[currentUser.username] && new Date() < new Date(data.cooldownUsers[currentUser.username])) {
+                const remainingTime = Math.ceil((new Date(data.cooldownUsers[currentUser.username]) - new Date()) / (1000 * 60));
+                showNotification(`⏳ Lab cooldown active for ${remainingTime} more minutes`, 'warning');
+                return;
+            }
+            
+            if (data.queue.length >= settings.maxQueueSize) {
+                showNotification('🚫 Lab queue is at maximum capacity', 'error');
+                return;
+            }
+            
+            if (data.queue.find(u => u.username === currentUser.username)) {
+                showNotification('⚠️ You are already in the lab queue', 'warning');
+                return;
+            }
+            
+            if (data.queuePaused) {
+                showNotification('⏸️ Lab queue is currently paused', 'warning');
+                return;
+            }
+            
+            sharedData.updateData(data => {
+                const queueUser = {
+                    username: currentUser.username,
+                    joinTime: new Date().toISOString(),
+                    position: data.queue.length + 1
+                };
+                
+                data.queue.push(queueUser);
+                
+                // Add activity
+                data.activity.push({
+                    text: `🌿 ${currentUser.username} joined lab queue (Position: ${data.queue.length})`,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Keep only last 50 activities
+                if (data.activity.length > 50) {
+                    data.activity = data.activity.slice(-50);
+                }
+                
+                // Log user activity
+                if (!data.userLogs[currentUser.username]) {
+                    data.userLogs[currentUser.username] = {
+                        totalJoins: 0,
+                        timesFirst: 0,
+                        activities: []
+                    };
+                }
+                
+                data.userLogs[currentUser.username].totalJoins++;
+                data.userLogs[currentUser.username].activities.push({
+                    action: 'join_queue',
+                    timestamp: new Date().toISOString(),
+                    position: data.queue.length
+                });
+                
+                // Check if this user is now first in queue
+                if (data.queue.length === 1) {
+                    data.firstPositionTimer = {
+                        username: currentUser.username,
+                        startTime: new Date().toISOString(),
+                        endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                    };
+                    
+                    data.activity.push({
+                        text: `🥇 ${currentUser.username} reached position #1 - 5 hour lab timer started`,
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                
+                return data;
+            });
+            
+            showNotification('🎯 Successfully joined the lab queue!', 'success');
+            updateDisplay();
+        }
+
+        function leaveQueue() {
+            if (!currentUser) return;
+            
+            sharedData.updateData(data => {
+                const userIndex = data.queue.findIndex(u => u.username === currentUser.username);
+                if (userIndex === -1) {
+                    showNotification('❌ You are not in the lab queue', 'warning');
+                    return data;
+                }
+                
+                const wasFirst = userIndex === 0;
+                data.queue.splice(userIndex, 1);
+                
+                // Add activity
+                data.activity.push({
+                    text: `🚫 ${currentUser.username} left the lab queue`,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Log user activity
+                if (data.userLogs[currentUser.username]) {
+                    data.userLogs[currentUser.username].activities.push({
+                        action: 'leave_queue',
+                        timestamp: new Date().toISOString()
+                    });
+                }
+                
+                // Start 12-hour cooldown
+                data.cooldownUsers[currentUser.username] = new Date(Date.now() + settings.cooldownTime * 60 * 1000).toISOString();
+                
+                // Check if first position changed
+                if (wasFirst) {
+                    if (data.queue.length > 0) {
+                        data.firstPositionTimer = {
+                            username: data.queue[0].username,
+                            startTime: new Date().toISOString(),
+                            endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                        };
+                        
+                        data.activity.push({
+                            text: `🥇 ${data.queue[0].username} reached position #1 - 5 hour lab timer started`,
+                            time: new Date().toLocaleTimeString(),
+                            timestamp: new Date().toISOString()
+                        });
+                    } else {
+                        data.firstPositionTimer = null;
+                    }
+                }
+                
+                return data;
+            });
+            
+            showNotification('📤 Exited the lab queue', 'info');
+            updateDisplay();
+        }
+
+        function refreshQueue() {
+            updateDisplay();
+            showNotification('🔄 Lab queue status refreshed', 'info');
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+
+        // Admin Functions
+        function createUser() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const role = document.getElementById('userRole').value;
+            
+            if (!username || !password) {
+                showNotification('📝 Please fill all researcher details', 'error');
+                return;
+            }
+            
+            sharedData.updateData(data => {
+                if (data.users.find(u => u.username === username)) {
+                    showNotification('🔄 Researcher ID already exists', 'error');
+                    return data;
+                }
+                
+                data.users.push({ username, password, role });
+                
+                data.activity.push({
+                    text: `➕ Lab Director added researcher: ${username} (${role})`,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                return data;
+            });
+            
+            showNotification(`✨ Researcher ${username} added successfully`, 'success');
+            
+            // Clear form
+            document.getElementById('newUsername').value = '';
+            document.getElementById('newPassword').value = '';
+            
+            updateUserList();
+        }
+
+        function deleteUser(username) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            if (username === 'admin') {
+                showNotification('🛡️ Cannot delete lab director account', 'error');
+                return;
+            }
+            
+            sharedData.updateData(data => {
+                data.users = data.users.filter(u => u.username !== username);
+                data.queue = data.queue.filter(u => u.username !== username);
+                delete data.cooldownUsers[username];
+                delete data.userLogs[username];
+                
+                data.activity.push({
+                    text: `🗑️ Lab Director removed researcher: ${username}`,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                return data;
+            });
+            
+            showNotification(`❌ Researcher ${username} removed from lab`, 'success');
+            updateDisplay();
+        }
+
+        function removeFromQueue(username) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                const userIndex = data.queue.findIndex(u => u.username === username);
+                if (userIndex !== -1) {
+                    const wasFirst = userIndex === 0;
+                    data.queue.splice(userIndex, 1);
+                    
+                    data.activity.push({
+                        text: `⚗️ Lab Director removed ${username} from queue`,
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    if (data.userLogs[username]) {
+                        data.userLogs[username].activities.push({
+                            action: 'admin_removed',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                    
+                    // Check if first position changed
+                    if (wasFirst) {
+                        if (data.queue.length > 0) {
+                            data.firstPositionTimer = {
+                                username: data.queue[0].username,
+                                startTime: new Date().toISOString(),
+                                endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                            };
+                        } else {
+                            data.firstPositionTimer = null;
+                        }
+                    }
+                }
+                
+                return data;
+            });
+            
+            showNotification(`🚫 Removed ${username} from lab queue`, 'success');
+            updateDisplay();
+        }
+
+        function removeCooldown(username) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                if (data.cooldownUsers[username]) {
+                    delete data.cooldownUsers[username];
+                    
+                    data.activity.push({
+                        text: `⏰ Lab Director cleared cooldown for ${username}`,
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    if (data.userLogs[username]) {
+                        data.userLogs[username].activities.push({
+                            action: 'cooldown_removed',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                    
+                    showNotification(`🔓 Cooldown cleared for ${username}`, 'success');
+                } else {
+                    showNotification(`ℹ️ ${username} is not in cooldown`, 'warning');
+                }
+                
+                return data;
+            });
+            
+            updateDisplay();
+        }
+
+        function resetUserTimer(username) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                if (data.queue.length > 0 && data.queue[0].username === username && data.firstPositionTimer) {
+                    data.firstPositionTimer = {
+                        username: username,
+                        startTime: new Date().toISOString(),
+                        endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                    };
+                    
+                    data.activity.push({
+                        text: `🔄 Lab Director reset 5-hour timer for ${username}`,
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    if (data.userLogs[username]) {
+                        data.userLogs[username].activities.push({
+                            action: 'timer_reset',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                    
+                    showNotification(`⏰ Timer reset for ${username}`, 'success');
+                }
+                
+                return data;
+            });
+            
+            updateDisplay();
+        }
+
+        function pauseQueue() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                data.queuePaused = true;
+                data.activity.push({
+                    text: '⏸️ Lab Director paused the queue',
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                return data;
+            });
+            
+            showNotification('⏸️ Lab queue paused', 'warning');
+        }
+
+        function resumeQueue() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                data.queuePaused = false;
+                data.activity.push({
+                    text: '▶️ Lab Director resumed operations',
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                return data;
+            });
+            
+            showNotification('▶️ Lab queue resumed', 'success');
+        }
+
+        function clearQueue() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            showModal('🧹 Clear Lab Queue', '⚠️ Are you sure you want to clear the entire lab queue?', () => {
+                sharedData.updateData(data => {
+                    data.queue.forEach(user => {
+                        if (data.userLogs[user.username]) {
+                            data.userLogs[user.username].activities.push({
+                                action: 'admin_cleared',
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    });
+                    
+                    data.queue = [];
+                    data.firstPositionTimer = null;
+                    
+                    data.activity.push({
+                        text: '🧹 Lab Director cleared the entire queue',
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                    
+                    return data;
+                });
+                
+                showNotification('🗑️ Lab queue cleared', 'success');
+                updateDisplay();
+            });
+        }
+
+        function processNext() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            sharedData.updateData(data => {
+                if (data.queue.length === 0) {
+                    showNotification('📭 Lab queue is empty', 'warning');
+                    return data;
+                }
+                
+                const processedUser = data.queue.shift();
+                
+                data.activity.push({
+                    text: `✅ ${processedUser.username} completed lab session`,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                if (data.userLogs[processedUser.username]) {
+                    data.userLogs[processedUser.username].timesFirst++;
+                    data.userLogs[processedUser.username].activities.push({
+                        action: 'processed',
+                        timestamp: new Date().toISOString(),
+                        position: 1
+                    });
+                }
+                
+                // Start 12-hour cooldown for processed user
+                data.cooldownUsers[processedUser.username] = new Date(Date.now() + settings.cooldownTime * 60 * 1000).toISOString();
+                
+                // Check if new person is now first
+                if (data.queue.length > 0) {
+                    data.firstPositionTimer = {
+                        username: data.queue[0].username,
+                        startTime: new Date().toISOString(),
+                        endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                    };
+                    
+                    data.activity.push({
+                        text: `🥇 ${data.queue[0].username} reached position #1 - 5 hour lab timer started`,
+                        time: new Date().toLocaleTimeString(),
+                        timestamp: new Date().toISOString()
+                    });
+                } else {
+                    data.firstPositionTimer = null;
+                }
+                
+                showNotification(`🎯 Processed ${processedUser.username}`, 'success');
+                return data;
+            });
+            
+            updateDisplay();
+        }
+
+        // Timer Functions
+        function checkFirstPositionTimer() {
+            const data = sharedData.getData();
+            if (!data || !data.firstPositionTimer || data.queue.length === 0) return;
+            
+            const now = new Date();
+            const endTime = new Date(data.firstPositionTimer.endTime);
+            
+            if (now >= endTime) {
+                // Time expired, remove first user from queue
+                const expiredUser = data.queue[0];
+                if (expiredUser && expiredUser.username === data.firstPositionTimer.username) {
+                    sharedData.updateData(data => {
+                        data.queue.shift();
+                        
+                        // Add to cooldown
+                        data.cooldownUsers[expiredUser.username] = new Date(Date.now() + settings.cooldownTime * 60 * 1000).toISOString();
+                        
+                        data.activity.push({
+                            text: `⏰ ${expiredUser.username} removed from queue (5-hour lab timer expired)`,
+                            time: new Date().toLocaleTimeString(),
+                            timestamp: new Date().toISOString()
+                        });
+                        
+                        if (data.userLogs[expiredUser.username]) {
+                            data.userLogs[expiredUser.username].activities.push({
+                                action: 'timer_expired',
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                        
+                        // Reset timer and check for new first user
+                        if (data.queue.length > 0) {
+                            data.firstPositionTimer = {
+                                username: data.queue[0].username,
+                                startTime: new Date().toISOString(),
+                                endTime: new Date(Date.now() + settings.firstPositionTime * 60 * 1000).toISOString()
+                            };
+                            
+                            data.activity.push({
+                                text: `🥇 ${data.queue[0].username} reached position #1 - 5 hour lab timer started`,
+                                time: new Date().toLocaleTimeString(),
+                                timestamp: new Date().toISOString()
+                            });
+                        } else {
+                            data.firstPositionTimer = null;
+                        }
+                        
+                        return data;
+                    });
+                    
+                    // Notify if it's the current user
+                    if (currentUser && currentUser.username === expiredUser.username) {
+                        showNotification('⏰ Your 5-hour lab timer expired! You have been removed from the queue.', 'error');
+                    }
+                    
+                    updateDisplay();
+                }
+            }
+        }
+
+        // Display Updates
+        function updateDisplay() {
+            const data = sharedData.getData();
+            if (!data) return;
+            
+            updateQueueStats(data);
+            updateQueueList(data);
+            updateUserList(data);
+            updateActivityFeed(data);
+            updateCooldownTimer(data);
+        }
+
+        function updateQueueStats(data) {
+            const userPosition = currentUser ? data.queue.findIndex(u => u.username === currentUser.username) + 1 : 0;
+            const totalQueue = data.queue.length;
+            
+            document.getElementById('queuePosition').textContent = userPosition || '-';
+            document.getElementById('totalQueue').textContent = totalQueue;
+            
+            // Update progress bars
+            const maxQueue = settings.maxQueueSize;
+            document.getElementById('positionProgress').style.width = userPosition ? `${(userPosition / maxQueue) * 100}%` : '0%';
+            document.getElementById('totalProgress').style.width = `${(totalQueue / maxQueue) * 100}%`;
+            
+            // Update join/leave buttons
+            const inQueue = currentUser && data.queue.find(u => u.username === currentUser.username);
+            document.getElementById('joinQueueBtn').style.display = inQueue ? 'none' : 'inline-block';
+            document.getElementById('leaveQueueBtn').style.display = inQueue ? 'inline-block' : 'none';
+        }
+
+        function updateQueueList(data) {
+            const queueList = document.getElementById('queueList');
+            if (!queueList) return;
+            
+            if (data.queue.length === 0) {
+                queueList.innerHTML = '<p style="text-align: center; opacity: 0.7; padding: 30px;">🌿 Lab queue is empty - Ready for researchers!</p>';
+                return;
+            }
+            
+            queueList.innerHTML = data.queue.map((user, index) => {
+                const isCurrentUser = currentUser && user.username === currentUser.username;
+                const waitTime = Math.floor((new Date() - new Date(user.joinTime)) / 1000 / 60);
+                const isFirst = index === 0;
+                
+                // Calculate first position timer if applicable
+                let timerDisplay = '';
+                if (isFirst && data.firstPositionTimer && data.firstPositionTimer.username === user.username) {
+                    const remaining = new Date(data.firstPositionTimer.endTime) - new Date();
+                    if (remaining > 0) {
+                        const hours = Math.floor(remaining / (1000 * 60 * 60));
+                        const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                        const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+                        timerDisplay = `
+                            <div style="color: #FFC107; font-weight: bold; margin-top: 5px;">
+                                ⏰ Lab time remaining: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}
+                            </div>
+                        `;
+                    }
+                }
+                
+                return `
+                    <div class="queue-item ${isFirst ? 'current' : ''} ${isCurrentUser ? 'user-highlight' : ''}">
+                        <div class="user-info">
+                            <div class="user-avatar">${user.username.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div style="font-weight: 600;">
+                                    🌿 ${user.username} ${isCurrentUser ? '(You)' : ''}
+                                    ${isFirst ? '🏆' : ''}
+                                </div>
+                                <div style="font-size: 14px; opacity: 0.8;">⏱️ Waiting: ${waitTime} min</div>
+                                ${timerDisplay}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="user-tag">#${index + 1}</div>
+                            ${currentUser && currentUser.role === 'admin' ? `
+                                <div style="display: flex; gap: 5px; margin-top: 10px; flex-wrap: wrap;">
+                                    <button class="btn btn-small btn-danger" onclick="removeFromQueue('${user.username}')" style="font-size: 12px;">
+                                        🚫 Remove
+                                    </button>
+                                    <button class="btn btn-small btn-info" onclick="removeCooldown('${user.username}')" style="font-size: 12px;">
+                                        🔓 Clear CD
+                                    </button>
+                                    ${isFirst ? `
+                                        <button class="btn btn-small btn-warning" onclick="resetUserTimer('${user.username}')" style="font-size: 12px;">
+                                            🔄 Reset Timer
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateUserList(data) {
+            const userList = document.getElementById('userList');
+            if (!userList || !currentUser || currentUser.role !== 'admin') return;
+            
+            userList.innerHTML = data.users.map(user => {
+                const inQueue = data.queue.find(q => q.username === user.username);
+                const inCooldown = data.cooldownUsers[user.username] && new Date() < new Date(data.cooldownUsers[user.username]);
+                
+                return `
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="user-avatar">${user.username.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <div style="font-weight: 600;">🌿 ${user.username}</div>
+                                <div style="font-size: 14px; opacity: 0.8;">
+                                    👤 Role: ${user.role === 'admin' ? '🌿 Lab Director' : '🌿 Research Assistant'}
+                                    ${inQueue ? ' | 📍 In Queue' : ''}
+                                    ${inCooldown ? ' | ⏳ On Cooldown' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="admin-actions">
+                            ${user.username !== 'admin' ? `
+                                <button class="btn btn-small btn-danger" onclick="deleteUser('${user.username}')">
+                                    🗑️ Delete
+                                </button>
+                            ` : ''}
+                            ${inQueue ? `
+                                <button class="btn btn-small btn-warning" onclick="removeFromQueue('${user.username}')">
+                                    🚫 Remove from Queue
+                                </button>
+                            ` : ''}
+                            ${inCooldown ? `
+                                <button class="btn btn-small btn-info" onclick="removeCooldown('${user.username}')">
+                                    🔓 Remove Cooldown
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateActivityFeed(data) {
+            const activityList = document.getElementById('activityList');
+            if (!activityList) return;
+            
+            const recentActivity = data.activity.slice(-10).reverse();
+            
+            if (recentActivity.length === 0) {
+                activityList.innerHTML = '<p style="text-align: center; opacity: 0.7;">🌿 No recent lab activity</p>';
+                return;
+            }
+            
+            activityList.innerHTML = recentActivity.map(item => `
+                <div class="activity-item">
+                    <span>📋</span>
+                    <span>${item.text}</span>
+                    <span class="activity-time">🕒 ${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateCooldownTimer(data) {
+            const cooldownTimer = document.getElementById('cooldownTimer');
+            if (!cooldownTimer || !currentUser) return;
+            
+            const cooldownEnd = data.cooldownUsers[currentUser.username];
+            if (cooldownEnd && new Date() < new Date(cooldownEnd)) {
+                const remaining = new Date(cooldownEnd) - new Date();
+                const hours = Math.floor(remaining / (1000 * 60 * 60));
+                const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+                
+                cooldownTimer.classList.remove('hidden');
+                document.getElementById('timerDisplay').textContent = 
+                    `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                const totalCooldown = settings.cooldownTime * 60 * 1000;
+                const elapsed = totalCooldown - remaining;
+                const progress = (elapsed / totalCooldown) * 100;
+                document.getElementById('cooldownProgress').style.width = `${progress}%`;
+            } else {
+                cooldownTimer.classList.add('hidden');
+            }
+        }
+
+        function updateCooldowns() {
+            if (currentUser) {
+                const data = sharedData.getData();
+                if (data) {
+                    updateCooldownTimer(data);
+                }
+            }
+        }
+
+        function updateLogDisplay() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            
+            const data = sharedData.getData();
+            if (!data) return;
+            
+            // Update user statistics
+            const userStats = document.getElementById('userStats');
+            const sortedUsers = Object.entries(data.userLogs)
+                .sort(([,a], [,b]) => b.totalJoins - a.totalJoins)
+                .slice(0, 10);
+            
+            userStats.innerHTML = sortedUsers.length > 0 ? sortedUsers.map(([username, userData]) => `
+                <div class="log-item">
+                    <div>
+                        <strong>🌿 ${username}</strong><br>
+                        <small>📊 Lab Sessions: ${userData.totalJoins} | 🏆 Times First: ${userData.timesFirst}</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: #4CAF50; font-weight: bold;">📈 ${userData.totalJoins}</div>
+                        <div style="color: #FFC107; font-size: 12px;">🥇 #1: ${userData.timesFirst}x</div>
+                    </div>
+                </div>
+            `).join('') : '<p style="text-align: center; opacity: 0.7;">📊 No researcher data available</p>';
+            
+            // Update top users
+            const topUsers = document.getElementById('topUsers');
+            const topByFirst = Object.entries(data.userLogs)
+                .sort(([,a], [,b]) => b.timesFirst - a.timesFirst)
+                .slice(0, 5);
+            
+            topUsers.innerHTML = topByFirst.length > 0 ? topByFirst.map(([username, userData], index) => `
+                <div class="log-item">
+                    <div>
+                        <span style="color: #FFC107;">🏆 #${index + 1}</span>
+                        <strong>🌿 ${username}</strong>
+                    </div>
+                    <div style="color: #FFC107; font-weight: bold;">🥇 ${userData.timesFirst} times first</div>
+                </div>
+            `).join('') : '<p style="text-align: center; opacity: 0.7;">🏆 No ranking data available</p>';
+            
+            // Update detailed logs
+            const detailedLogs = document.getElementById('detailedLogs');
+            const allActivities = [];
+            
+            Object.entries(data.userLogs).forEach(([username, userData]) => {
+                userData.activities.forEach(activity => {
+                    allActivities.push({ username, ...activity });
+                });
+            });
+            
+            const recentActivities = allActivities
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 50);
+            
+            detailedLogs.innerHTML = recentActivities.length > 0 ? recentActivities.map(log => {
+                const actionText = {
+                    'login': '🌿 Entered lab',
+                    'logout': '🚪 Exited lab',
+                    'join_queue': `🌿 Joined lab queue (pos: ${log.position || 'N/A'})`,
+                    'leave_queue': '🚫 Left lab queue',
+                    'processed': '✅ Completed lab session',
+                    'admin_removed': '🌿 Removed by Lab Director',
+                    'admin_cleared': '🧹 Queue cleared by Lab Director',
+                    'cooldown_removed': '🔓 Cooldown cleared by Lab Director',
+                    'timer_expired': '⏰ Removed - 5 hour lab timer expired',
+                    'timer_reset': '🔄 5-hour lab timer reset by Lab Director'
+                };
+                
+                const timestamp = new Date(log.timestamp);
+                
+                return `
+                    <div class="log-item">
+                        <div>
+                            <strong>🌿 ${log.username}</strong><br>
+                            <small>${actionText[log.action] || log.action}</small>
+                        </div>
+                        <div style="text-align: right; font-size: 12px; opacity: 0.8;">
+                            📅 ${timestamp.toLocaleDateString()}<br>
+                            🕒 ${timestamp.toLocaleTimeString()}
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p style="text-align: center; opacity: 0.7;">📋 No activity logs available</p>';
+        }
+
+        function updateQueue() {
+            if (currentUser) {
+                updateDisplay();
+            }
+        }
+
+        function updateOnlineUsers() {
+            const activeSessions = sharedData.getActiveSessions();
+            const onlineCount = Object.keys(activeSessions).length;
+            const onlineCountElement = document.getElementById('onlineCount');
+            
+            if (onlineCountElement) {
+                onlineCountElement.textContent = onlineCount;
+            }
+            
+            // Update system status
+            const systemStatus = document.getElementById('systemStatus');
+            if (systemStatus) {
+                if (onlineCount > 0) {
+                    systemStatus.innerHTML = '🟢 System Online';
+                } else {
+                    systemStatus.innerHTML = '🟡 System Idle';
+                }
+            }
+        }
+
+        // Utility Functions
+        function addActivity(text) {
+            sharedData.updateData(data => {
+                data.activity.push({
+                    text: text,
+                    time: new Date().toLocaleTimeString(),
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Keep only last 50 activities
+                if (data.activity.length > 50) {
+                    data.activity = data.activity.slice(-50);
+                }
+                
+                return data;
+            });
+        }
+
+        function logUserActivity(username, action, position = null) {
+            sharedData.updateData(data => {
+                if (!data.userLogs[username]) {
+                    data.userLogs[username] = {
+                        totalJoins: 0,
+                        timesFirst: 0,
+                        activities: []
+                    };
+                }
+                
+                const log = {
+                    action: action,
+                    timestamp: new Date().toISOString(),
+                    position: position
+                };
+                
+                data.userLogs[username].activities.push(log);
+                
+                if (action === 'join_queue') {
+                    data.userLogs[username].totalJoins++;
+                } else if (action === 'processed' && position === 1) {
+                    data.userLogs[username].timesFirst++;
+                }
+                
+                // Keep only last 100 activities per user
+                if (data.userLogs[username].activities.length > 100) {
+                    data.userLogs[username].activities = data.userLogs[username].activities.slice(-100);
+                }
+                
+                return data;
+            });
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function showModal(title, text, confirmCallback) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('modal').style.display = 'block';
+            
+            window.currentModalCallback = confirmCallback;
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            window.currentModalCallback = null;
+        }
+
+        function confirmAction() {
+            if (window.currentModalCallback) {
+                window.currentModalCallback();
+                window.currentModalCallback = null;
+            }
+            closeModal();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Handle page unload to clean up session
+        window.addEventListener('beforeunload', function() {
+            if (currentUser) {
+                sharedData.removeSession();
+            }
+        });
+    </script>
+</body>
+</html>
